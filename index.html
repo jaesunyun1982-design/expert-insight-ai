@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpertInsight AI | 전문가 인터뷰 분석기</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Marked for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body class="dark-mode">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass" id="sidebar">
+            <div class="logo" id="logoBtn" style="cursor: pointer;">
+                <span class="logo-icon">✨</span>
+                <h1>ExpertInsight</h1>
+            </div>
+
+            <div id="usageCard" class="usage-card glass">
+                <div class="usage-header">
+                    <span class="quota-label">API Quota</span>
+                    <span id="quotaReset" class="reset-timer">60s</span>
+                </div>
+                <div class="usage-bar-container">
+                    <div id="usageBar" class="usage-bar" style="width: 0%"></div>
+                </div>
+                <div class="usage-footer">
+                    <span id="usageCount">0 / 15</span>
+                    <span class="usage-desc">RPM (Requests Per Min)</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="section-title">전문가 목록 <span id="expertCount" class="count-badge"></span></div>
+                <div id="expertList" class="expert-list">
+                    <div class="empty-state">파일을 업로드하면 전문가 목록이 표시됩니다.</div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button id="settingsBtn" class="btn-icon">⚙️ 설정</button>
+            </div>
+        </aside>
+
+        <!-- Sidebar Resizer -->
+        <div class="resizer" id="sidebarResizer"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header glass">
+                <div class="header-info">
+                    <h2 id="currentFileName">인터뷰 스크립트 업로드</h2>
+                    <p id="fileStatus">파일을 선택하거나 여기로 드래그하세요.</p>
+                </div>
+                <div class="header-actions">
+                    <input type="file" id="fileInput" accept=".xlsx, .xls" hidden>
+                    <button id="uploadBtn" class="btn-primary">파일 선택</button>
+                </div>
+            </header>
+
+            <div class="chat-area" id="chatArea">
+                <div class="welcome-message">
+                    <div class="hero-icon">🤖</div>
+                    <h2>무엇을 도와드릴까요?</h2>
+                    <p>오디오/AI 전문가들의 인터뷰 데이터를 기반으로 혁신적인 아이디어와 인사이트를 도출해 드립니다.</p>
+                    <div class="suggested-queries">
+                        <button class="query-chip">오디오 기술의 미래 트렌드는?</button>
+                        <button class="query-chip">신제품을 위한 혁신적인 아이디어 제안해줘</button>
+                        <button class="query-chip">전문가들이 공통적으로 강조하는 점은?</button>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="input-area glass">
+                <div class="input-wrapper">
+                    <textarea id="userInput" placeholder="인사이트를 요청하세요... (예: 오디오 신제품에 대한 아이디어 도출해줘)" rows="1"></textarea>
+                    <button id="sendBtn" class="btn-send" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <button id="saveChatBtn" class="btn-save-chat">
+                    <span class="save-icon">💾</span>
+                    <span>저장</span>
+                </button>
+            </footer>
+        </main>
+
+        <!-- Right Resizer -->
+        <div class="resizer" id="historyResizer"></div>
+
+        <!-- Right History Sidebar -->
+        <aside class="history-sidebar glass" id="historySidebar">
+            <div class="sidebar-header">
+                <span class="header-icon">📜</span>
+                <h3>대화 기록</h3>
+            </div>
+            <div id="historyList" class="history-list">
+                <div class="empty-state-small">기록된 대화가 없습니다.</div>
+            </div>
+            <div class="history-footer">
+                <button id="clearHistoryBtn" class="btn-clear">기록 전체 삭제</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- API Key Modal -->
+    <div id="modalOverlay" class="modal-overlay hidden">
+        <div class="modal glass">
+            <h3>API 설정</h3>
+            <p>인사이트 도출을 위해 Gemini API 키가 필요합니다.</p>
+            <div class="input-group">
+                <label for="apiKey">Gemini API Key</label>
+                <input type="password" id="apiKey" placeholder="AI 키를 입력하세요...">
+            </div>
+            <div class="modal-actions">
+                <button id="saveKeyBtn" class="btn-primary">저장</button>
+                <button id="closeModalBtn" class="btn-secondary">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quota Exceeded Modal -->
+    <div id="quotaModalOverlay" class="modal-overlay hidden">
+        <div class="modal glass">
+            <div class="modal-icon-large">⏳</div>
+            <h3>사용량 한도 초과</h3>
+            <p>현재 1분당 요청 가능한 횟수를 모두 사용했습니다.<br>잠시 후 왼쪽의 타이머가 리셋되면 다시 시도해 주세요.</p>
+            <div class="modal-actions">
+                <button id="closeQuotaModalBtn" class="btn-primary" style="width: 100%; justify-content: center;">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
